@@ -50,7 +50,9 @@ git revert a1b2c3d                       # crea un commit che annulla a1b2c3d: i
 git rebase -i HEAD~5                     # riordina, unisce (squash), modifica gli ultimi 5 commit. Solo su commit non pushati
 git commit --fixup a1b2c3d               # commit di correzione "attaccato" ad a1b2c3d...
 git rebase -i --autosquash main          # ...che il rebase unisce automaticamente al suo commit
-git cherry-pick a1b2c3d                  # copia un singolo commit sul branch corrente (es. un hotfix)
+git cherry-pick a1b2c3d                  # copia un singolo commit sul branch corrente (es. un hotfix). Nuovo hash: il commit risulta duplicato
+git cherry-pick a1b2c3d b2c3d4e          # più commit insieme, applicati in questo ordine
+git cherry-pick --continue               # dopo un conflitto: risolvo, git add, e proseguo (o --abort per tornare com'ero)
 git push --force-with-lease              # dopo un rebase: forza il push, ma FALLISCE se qualcun altro ha pushato nel frattempo
 ```
 
@@ -99,6 +101,46 @@ git remote -v                                  # remoti configurati
 ```
 > **NOTA**: un nome di branch non può essere anche "cartella" di altri branch: se esiste `feature`,
 > `git switch -c feature/login` fallisce con `cannot lock ref ... 'refs/heads/feature' exists`.
+
+## Gitflow
+Modello di branch: `main` (produzione), `develop` (integrazione), `feature/*`, `release/*`, `hotfix/*` e `support/*` (manutenzione di vecchie versioni).
+L'estensione `git flow` fa al posto tuo merge, tag e cancellazione dei branch.
+> **NOTA**: `git-flow` è un pacchetto a parte (`sudo apt install git-flow`; comandi provati con la 1.12.3 AVH) e nel laboratorio non c'è.
+```bash
+git flow init -d                                 # una volta per repo: -d accetta i default (main, develop, prefissi feature/ release/ hotfix/ support/)
+
+git flow feature start login                     # crea feature/login da develop
+git add . && git commit -m "feat: login"         # ...lavoro normale sul branch
+git flow feature finish login                    # merge in develop e cancella feature/login
+git flow feature publish login                   # pubblica la feature sul remoto (lavoro in due)
+
+git flow release start 1.0.0                     # crea release/1.0.0 da develop: qui solo test e fix, niente feature nuove
+git flow release finish -m "release 1.0.0" 1.0.0 # merge in main, tag 1.0.0, merge del tag in develop, cancella il branch
+
+git flow hotfix start 1.0.1                      # crea hotfix/1.0.1 da main (bug in produzione)
+git flow hotfix finish -m "hotfix 1.0.1" 1.0.1   # merge in main e in develop, tag 1.0.1, cancella il branch
+
+git push origin main develop --tags              # i finish NON pushano (oppure finish -p)
+git flow log                                     # commit del branch di lavoro corrente rispetto al ramo da cui parte
+```
+Senza `-m`, `release finish` e `hotfix finish` aprono l'editor per il messaggio del tag.
+
+Support: correggere una vecchia versione mentre `main` è già avanti. Serve sempre la base (tag o hash) da cui partire; il prefisso `support/` lo aggiunge git-flow:
+```bash
+git flow support start 9.x 9.0.0                 # crea support/9.x a partire dal tag 9.0.0 (con "support/9.x" verrebbe support/support/9.x)
+git flow hotfix start 9.0.1 support/9.x          # hotfix con base il support invece di main
+git flow hotfix finish -m "hotfix 9.0.1" 9.0.1   # merge in support/9.x e tag 9.0.1; main e develop non si toccano
+git branch support/9.x 9.0.0                     # senza git-flow è solo un branch da un tag
+```
+
+Tag:
+```bash
+git tag                                          # elenco
+git tag 1.2                                      # tag leggero sul commit corrente (per le release meglio -a, vedi sotto)
+git push --tags                                  # il normale git push NON invia i tag
+git tag -d 1.2 && git push origin --delete 1.2   # cancella il tag in locale e sul remoto
+git switch -c fix-vecchia 1.1                    # branch da un vecchio tag: è la base di un support
+```
 
 ## Configurazione utile
 ```bash

@@ -6,7 +6,7 @@ Docker, Kubernetes, Jenkins, Ansible e Terraform hanno un'area tutta loro: [../1
 | # | File | Contenuto |
 |---|---|---|
 | 01 | [jq e curl](01-jq-e-curl.md) | Richieste HTTP, API, misurare i tempi, download con `wget`, leggere e costruire JSON |
-| 02 | [git](02-git.md) | Storia, `stash`, correzioni, `reflog`, `bisect`, branch, hook |
+| 02 | [git](02-git.md) | Storia, `stash`, correzioni, `cherry-pick`, `reflog`, `bisect`, branch, Gitflow, tag, hook |
 | 03 | [mysql](03-mysql.md) | Client `mysql`, `mysqldump`, ripristino, diagnostica, utenti |
 | 04 | [php](04-php.md) | Ispezione installazione, esecuzione al volo, lint, server built-in, Composer |
 | 05 | [python](05-python.md) | Ispezione installazione, snippet al volo, venv, pip, moduli stdlib utili |

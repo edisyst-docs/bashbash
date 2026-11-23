@@ -110,7 +110,7 @@ Ogni argomento ha il suo `.md` e, dove esiste, lo script di prova con lo stesso 
 
 ### [09-strumenti/](09-strumenti/) — CLI di uso quotidiano
 1. [jq e curl](09-strumenti/01-jq-e-curl.md) — API e JSON da terminale, download con `wget`
-2. [git](09-strumenti/02-git.md) — storia, `stash`, `reflog`, `bisect`, hook
+2. [git](09-strumenti/02-git.md) — storia, `stash`, `reflog`, `bisect`, Gitflow, tag, hook
 3. [mysql](09-strumenti/03-mysql.md) — `mysql`, `mysqldump`, ripristino, diagnostica
 4. [php](09-strumenti/04-php.md) — installazione, esecuzione al volo, lint, server built-in, Composer
 5. [python](09-strumenti/05-python.md) — snippet al volo, `venv`, `pip`, moduli della libreria standard
