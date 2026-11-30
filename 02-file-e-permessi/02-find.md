@@ -6,8 +6,8 @@
 
 **Opzioni**
 - `-maxdepth` per decidere quanto andare in profondità con la ricerca
-- `-regextype posix-basic`
-- `-regextype posix-extended`
+- `-regextype posix-basic` sintassi regex BRE per `-regex`: `+ ? | ( ) { }` vanno scritti con il backslash ([dettagli](#cercare-con-le-regex))
+- `-regextype posix-extended` sintassi regex ERE (come `grep -E`): `+ ? | ( ) { }` senza backslash
 
 **Criteri**
 - `-name "file*"` specifica un "wildcard pattern": cerca i file con nome fileXXXXX
@@ -23,6 +23,28 @@ find / -user edoardo    # cerca file/folder con owner="edoardo"
 
 find / -name config   2>/dev/null # redirige l'output 2 (std_error) su /dev/null, per nascondere i Permesso Negato
 find / -name '*.conf' 2>/dev/null # cerca tutti i file .conf dentro il disco
+```
+
+## Cercare con le regex
+- `-regex` (case insensitive: `-iregex`) confronta la regex con **tutto il percorso** (es. `./log/app1.log`), non solo con il nome: di solito inizia con `.*/`
+- `-regextype` sceglie la sintassi e va scritto **prima** di `-regex`: vale solo per ciò che lo segue
+- senza `-regextype` GNU find usa la sintassi Emacs: `+` e `?` senza backslash, `\(` `\|` `\)` con il backslash, niente `{n}`
+
+| Significato           | `posix-basic` | `posix-extended` |
+|-----------------------|---------------|------------------|
+| una o più volte       | `\+`          | `+`              |
+| zero o una volta      | `\?`          | `?`              |
+| esattamente n volte   | `\{n\}`       | `{n}`            |
+| gruppo                | `\(...\)`     | `(...)`          |
+| alternativa (oppure)  | `\\|`         | `\|`             |
+
+`.`, `*`, `[...]` e `\.` si scrivono allo stesso modo in entrambe.
+
+```bash
+find . -regextype posix-basic    -regex '.*\.\(jpe\?g\|png\)'      # file .jpg, .jpeg e .png
+find . -regextype posix-extended -regex '.*\.(jpe?g|png)'          # UGUALE ma in sintassi extended
+find . -regextype posix-extended -regex '.*/app-[0-9]{4}\.log'     # app- seguito da 4 cifre, es. app-2026.log
+find . -regextype posix-extended -iregex '.*/(readme|license).*'   # nomi che iniziano per readme o license, maiuscole o minuscole
 ```
 
 ## Cercare per data di modifica
